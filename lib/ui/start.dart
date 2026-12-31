@@ -64,7 +64,7 @@ class _StartPageState extends State<StartPage> {
     if (status == SessionStatus.connected) {
       return ChatPage(session: session, onDisconnect: () async {
         await session.stop();
-        if (mounted) setState(() { chatOpened = false; });
+        if (mounted) setState(() {});
       });
     }
     return Scaffold(
