@@ -1,17 +1,17 @@
 name: text_link
-description: Secure real-time text sharing between Android and Windows over a local hotspot.
+description: Secure real-time text sharing between Android and Windows over a local network.
 publish_to: 'none'
-version: 1.0.0+1
-
+version: 2.0.0+2
 environment:
   sdk: '>=3.3.0 <4.0.0'
-
 dependencies:
   flutter:
     sdk: flutter
   cryptography: ^2.7.0
   mobile_scanner: ^7.0.0
   qr_flutter: ^4.1.0
-
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
 flutter:
   uses-material-design: true
