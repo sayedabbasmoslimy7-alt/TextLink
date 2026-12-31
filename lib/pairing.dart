@@ -28,7 +28,7 @@ Future<SecretKey> derivePairingKey(String value) async {
 
 String formatPairingCode(String value) {
   final code = normalizePairingCode(value);
-  return '\${code.substring(0, 4)}-\${code.substring(4, 8)}-\${code.substring(8, 12)}-\${code.substring(12)}';
+  return '${code.substring(0, 4)}-${code.substring(4, 8)}-${code.substring(8, 12)}-${code.substring(12)}';
 }
 
 Map<String, Object> createQrData(List<String> addresses, String code) => {
