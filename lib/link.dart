@@ -60,7 +60,7 @@ class Link {
         secretKey: key,
       );
       if (!closed) {
-        socket.add(utf8.encode('\${base64Encode(box.concatenation())}\n'));
+        socket.add(utf8.encode('${base64Encode(box.concatenation())}\n'));
         await socket.flush();
       }
     }).catchError((_) => close());
