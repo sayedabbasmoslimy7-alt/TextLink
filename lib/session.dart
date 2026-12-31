@@ -127,8 +127,8 @@ class TextLinkSession {
       socket.destroy();
       return;
     }
-    final response = await hmacBytes(key, utf8.encode('host:\${base64Encode(nonce)}'));
-    socket.write('\${jsonEncode({'ok': true, 'proof': base64Encode(response)})}\n');
+    final response = await hmacBytes(key, utf8.encode('host:${base64Encode(nonce)}'));
+    socket.write('${jsonEncode({'ok': true, 'proof': base64Encode(response)})}\n');
     await socket.flush();
     _createLink(socket, key, lines);
   }
@@ -150,7 +150,7 @@ class TextLinkSession {
       final algorithm = X25519();
       final hostPair = await algorithm.newKeyPair();
       final hostPublic = await hostPair.extractPublicKey();
-      socket.write('\${jsonEncode({'public': base64Encode(hostPublic.bytes)})}\n');
+      socket.write('${jsonEncode({'public': base64Encode(hostPublic.bytes)})}\n');
       await socket.flush();
       final revealLine = await lines.next().timeout(const Duration(seconds: 10));
       if (revealLine == null) throw const FormatException('Missing public key');
@@ -165,13 +165,13 @@ class TextLinkSession {
       );
       final secret = await _derivePermissionKey(shared, joinPublicBytes, hostPublic.bytes);
       final number = await _verificationNumber(joinPublicBytes, hostPublic.bytes);
-      socket.write('\${jsonEncode({'number': number})}\n');
+      socket.write('${jsonEncode({'number': number})}\n');
       await socket.flush();
       final allowed = await onApprovalRequest(name, number).timeout(
         const Duration(seconds: 30),
         onTimeout: () => false,
       );
-      socket.write('\${jsonEncode({'allowed': allowed, 'number': number})}\n');
+      socket.write('${jsonEncode({'allowed': allowed, 'number': number})}\n');
       await socket.flush();
       if (!allowed) {
         socket.destroy();
@@ -256,6 +256,7 @@ class TextLinkSession {
     String rawCode, {
     String? qr,
     required String initialText,
+    String? manualHost,
   }) async {
     final code = normalizePairingCode(rawCode);
     final key = await derivePairingKey(code);
@@ -265,8 +266,12 @@ class TextLinkSession {
         (value) => InternetAddress(value as String),
       ));
     } else {
-      final discovered = await discover();
-      hosts.addAll(discovered.map((host) => host.address));
+      if (manualHost != null && manualHost.trim().isNotEmpty) {
+        hosts.add(InternetAddress(manualHost.trim()));
+      } else {
+        final discovered = await discover();
+        hosts.addAll(discovered.map((host) => host.address));
+      }
     }
     Object? lastError;
     for (final host in hosts.toSet()) {
@@ -275,7 +280,7 @@ class TextLinkSession {
         final lines = SocketLines(socket);
         final nonce = List<int>.generate(32, (_) => Random.secure().nextInt(256));
         final proof = await hmacBytes(key, nonce);
-        socket.write('\${jsonEncode({
+        socket.write('${jsonEncode({
           'type': 'code',
           'nonce': base64Encode(nonce),
           'proof': base64Encode(proof),
@@ -285,7 +290,7 @@ class TextLinkSession {
         if (answerLine == null) throw const SocketException('Host closed');
         final answer = jsonDecode(answerLine) as Map<String, dynamic>;
         if (answer['ok'] != true) throw const FormatException('کد اتصال نادرست است.');
-        final expected = await hmacBytes(key, utf8.encode('host:\${base64Encode(nonce)}'));
+        final expected = await hmacBytes(key, utf8.encode('host:${base64Encode(nonce)}'));
         if (!_sameBytes(expected, base64Decode(answer['proof'] as String))) {
           throw const FormatException('تأیید میزبان نامعتبر است.');
         }
@@ -313,7 +318,7 @@ class TextLinkSession {
     final joinPair = await algorithm.newKeyPair();
     final joinPublic = await joinPair.extractPublicKey();
     final commit = await Sha256().hash(joinPublic.bytes);
-    socket.write('\${jsonEncode({
+    socket.write('${jsonEncode({
       'type': 'permission',
       'name': deviceName,
       'commit': base64Encode(commit.bytes),
@@ -324,7 +329,7 @@ class TextLinkSession {
     final hostData = jsonDecode(hostLine) as Map<String, dynamic>;
     if (hostData['public'] == null) throw const FormatException('درخواست رد شد.');
     final hostBytes = base64Decode(hostData['public'] as String);
-    socket.write('\${jsonEncode({'public': base64Encode(joinPublic.bytes)})}\n');
+    socket.write('${jsonEncode({'public': base64Encode(joinPublic.bytes)})}\n');
     await socket.flush();
     final hostPublic = SimplePublicKey(hostBytes, type: KeyPairType.x25519);
     final shared = await algorithm.sharedSecretKey(
