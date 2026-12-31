@@ -42,6 +42,8 @@ jobs:
           permissions = (
               "android.permission.INTERNET",
               "android.permission.CAMERA",
+              "android.permission.ACCESS_WIFI_STATE",
+              "android.permission.CHANGE_WIFI_MULTICAST_STATE",
           )
           for permission in permissions:
               declaration = f'<uses-permission android:name="{permission}" />'
@@ -56,6 +58,12 @@ jobs:
 
       - name: Resolve dependencies
         run: flutter pub get
+
+      - name: Remove generated sample test
+        run: rm -f test/widget_test.dart
+
+      - name: Run unit tests
+        run: flutter test
 
       - name: Build release APK
         run: flutter build apk --release
