@@ -17,7 +17,6 @@ class _StartPageState extends State<StartPage> {
   SessionStatus status = SessionStatus.idle;
   String? error;
   bool busy = false;
-  bool chatOpened = false;
 
   @override
   void initState() {
@@ -68,7 +67,6 @@ class _StartPageState extends State<StartPage> {
         if (mounted) setState(() { chatOpened = false; });
       });
     }
-    final isHost = session.role == SessionRole.host;
     return Scaffold(
       appBar: AppBar(title: const Text('TextLink'), centerTitle: true),
       body: SafeArea(
