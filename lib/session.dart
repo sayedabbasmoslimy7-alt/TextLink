@@ -58,7 +58,6 @@ class TextLinkSession {
       InternetAddress.anyIPv4,
       udpPort,
       reuseAddress: true,
-      reusePort: true,
     );
     _discovery!.broadcastEnabled = true;
     _discovery!.listen((event) {
@@ -91,7 +90,7 @@ class TextLinkSession {
     final lines = SocketLines(socket);
     try {
       final first = await lines.next().timeout(const Duration(seconds: 8));
-      if (first == null || _closed) {
+      if (first == null || _closed || _permissionActive) {
         socket.destroy();
         return;
       }
