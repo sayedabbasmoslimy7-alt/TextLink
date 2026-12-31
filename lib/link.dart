@@ -9,7 +9,7 @@ typedef LinkState = void Function(Link link);
 /// AES-GCM channel using newline-delimited encrypted JSON frames.
 class Link {
   Link(this.socket, this.key, {required this.onText, required this.onAuthenticated, required this.onClosed}) {
-    _subscription = socket.transform(utf8.decoder).transform(const LineSplitter())
+    _subscription = socket.cast<List<int>>().transform(utf8.decoder).transform(const LineSplitter())
         .listen(_receive, onError: (_) => close(), onDone: close);
     _armTimeout();
     _heartbeat = Timer.periodic(const Duration(seconds: 3), (_) {
