@@ -16,11 +16,17 @@ class SessionController {
   Link? _active;
   SecretKey? _key;
   String? code;
+  String incomingText = '';
   List<String> addresses = const [];
   SessionRole? role;
   bool _disposed = false;
 
   bool get connected => _active?.authenticated == true;
+
+  void _receiveText(String value) {
+    incomingText = value;
+    onIncomingText(value);
+  }
 
   Future<void> host() async {
     await stop();
@@ -50,7 +56,7 @@ class SessionController {
     if (key == null || _disposed) { socket.destroy(); return; }
     late Link candidate;
     candidate = Link(socket, key,
-      onText: onIncomingText,
+      onText: _receiveText,
       onAuthenticated: (link) {
         if (_disposed) return;
         final old = _active;
