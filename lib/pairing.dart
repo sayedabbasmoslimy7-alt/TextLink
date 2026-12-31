@@ -39,8 +39,8 @@ Future<SecretKey> derivePairingKey(String code) async {
 
 String formatPairingCode(String code) {
   final value = normalizePairingCode(code);
-  return '\${value.substring(0, 4)}-\${value.substring(4, 8)}-'
-      '\${value.substring(8, 12)}-\${value.substring(12, 16)}';
+  return value.substring(0, 4) + '-' + value.substring(4, 8) + '-'
+      + value.substring(8, 12) + '-' + value.substring(12, 16);
 }
 
 String encodePairingQr({
