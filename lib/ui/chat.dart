@@ -12,7 +12,6 @@ class ChatPage extends StatefulWidget {
 
 class _ChatPageState extends State<ChatPage> {
   final editor = TextEditingController();
-  String incoming = '';
   Timer? _refresh;
 
   @override
@@ -59,10 +58,10 @@ class _ChatPageState extends State<ChatPage> {
               child: Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: SelectableText(incoming.isEmpty
+                  child: SelectableText(widget.session.incomingText.isEmpty
                     ? 'متن دریافتی اینجا نمایش داده می‌شود'
-                    : incoming,
-                    textDirection: _direction(incoming),
+                    : widget.session.incomingText,
+                    textDirection: _direction(widget.session.incomingText),
                     style: const TextStyle(fontSize: 17)),
                 ),
               ),
